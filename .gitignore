@@ -1,0 +1,21 @@
+# Binaries and compiled files
+bin/
+*imperial-fleet-api
+
+# Local environment variables
+.env
+.env.local
+.env.*.local
+
+# IDE-specific configurations
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# OS-specific files
+.DS_Store
+Thumbs.db

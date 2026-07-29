@@ -1,0 +1,476 @@
+basePath: /api/v1
+definitions:
+  dto.ArmamentRequest:
+    properties:
+      qty:
+        minimum: 0
+        type: integer
+      title:
+        maxLength: 255
+        type: string
+    required:
+    - title
+    type: object
+  dto.ArmamentResponse:
+    properties:
+      qty:
+        type: integer
+      title:
+        type: string
+    type: object
+  dto.CreateSpaceshipRequest:
+    properties:
+      armament:
+        items:
+          $ref: '#/definitions/dto.ArmamentRequest'
+        type: array
+      class:
+        maxLength: 255
+        type: string
+      crew:
+        minimum: 0
+        type: integer
+      image:
+        type: string
+      name:
+        maxLength: 255
+        type: string
+      status:
+        enum:
+        - operational
+        - damaged
+        - destroyed
+        - under_repair
+        type: string
+      value:
+        minimum: 0
+        type: number
+    required:
+    - class
+    - name
+    - status
+    type: object
+  dto.ListResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/dto.SpaceshipListItem'
+        type: array
+      meta:
+        $ref: '#/definitions/dto.PaginationMeta'
+    type: object
+  dto.LoginRequest:
+    properties:
+      password:
+        type: string
+      username:
+        type: string
+    required:
+    - password
+    - username
+    type: object
+  dto.LoginResponse:
+    properties:
+      refresh_token:
+        type: string
+      token:
+        type: string
+    type: object
+  dto.LogoutRequest:
+    properties:
+      refresh_token:
+        type: string
+    required:
+    - refresh_token
+    type: object
+  dto.PaginationMeta:
+    properties:
+      page:
+        type: integer
+      per_page:
+        type: integer
+      total:
+        type: integer
+      total_pages:
+        type: integer
+    type: object
+  dto.RefreshRequest:
+    properties:
+      refresh_token:
+        type: string
+    required:
+    - refresh_token
+    type: object
+  dto.SpaceshipDetail:
+    properties:
+      armament:
+        items:
+          $ref: '#/definitions/dto.ArmamentResponse'
+        type: array
+      class:
+        type: string
+      crew:
+        type: integer
+      id:
+        type: integer
+      image:
+        type: string
+      name:
+        type: string
+      status:
+        type: string
+      value:
+        type: number
+    type: object
+  dto.SpaceshipListItem:
+    properties:
+      id:
+        type: integer
+      name:
+        type: string
+      status:
+        type: string
+    type: object
+  dto.SuccessResponse:
+    properties:
+      success:
+        type: boolean
+    type: object
+  dto.UpdateSpaceshipRequest:
+    properties:
+      armament:
+        items:
+          $ref: '#/definitions/dto.ArmamentRequest'
+        type: array
+      class:
+        maxLength: 255
+        type: string
+      crew:
+        minimum: 0
+        type: integer
+      image:
+        type: string
+      name:
+        maxLength: 255
+        type: string
+      status:
+        enum:
+        - operational
+        - damaged
+        - destroyed
+        - under_repair
+        type: string
+      value:
+        minimum: 0
+        type: number
+    required:
+    - class
+    - name
+    - status
+    type: object
+  httpresponse.ErrorResponse:
+    properties:
+      error:
+        example: BAD_REQUEST
+        type: string
+      message:
+        example: Invalid input payload
+        type: string
+      status:
+        example: 400
+        type: integer
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@imperial-fleet.io
+    name: API Support
+  description: REST API for managing the Imperial Spacecraft inventory.
+  termsOfService: http://swagger.io/terms/
+  title: Imperial Fleet API
+  version: "1.0"
+paths:
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Exchanges username and password for access and refresh tokens
+      parameters:
+      - description: Login credentials
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/dto.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.LoginResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpresponse.ErrorResponse'
+      summary: Authenticate a user
+      tags:
+      - auth
+  /auth/logout:
+    post:
+      consumes:
+      - application/json
+      description: Invalidates the provided refresh token
+      parameters:
+      - description: Logout payload
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/dto.LogoutRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.SuccessResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpresponse.ErrorResponse'
+      summary: Revoke refresh token
+      tags:
+      - auth
+  /auth/refresh:
+    post:
+      consumes:
+      - application/json
+      description: Issues a new access token using a valid refresh token
+      parameters:
+      - description: Refresh token payload
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RefreshRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.LoginResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpresponse.ErrorResponse'
+      summary: Refresh access token
+      tags:
+      - auth
+  /spaceships:
+    get:
+      description: Returns a paginated list of spaceships with optional filtering
+      parameters:
+      - description: Filter by name
+        in: query
+        name: name
+        type: string
+      - description: Filter by class
+        in: query
+        name: class
+        type: string
+      - description: Filter by status
+        in: query
+        name: status
+        type: string
+      - default: 1
+        description: Page number
+        in: query
+        name: page
+        type: integer
+      - default: 20
+        description: Items per page
+        in: query
+        name: per_page
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.ListResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpresponse.ErrorResponse'
+      summary: List spaceships
+      tags:
+      - spaceships
+    post:
+      consumes:
+      - application/json
+      description: Creates a spaceship with its initial armaments
+      parameters:
+      - description: Spaceship creation payload
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateSpaceshipRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.SuccessResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpresponse.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create a new spaceship
+      tags:
+      - spaceships
+  /spaceships/{id}:
+    delete:
+      description: Removes a spaceship by ID
+      parameters:
+      - description: Spaceship ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.SuccessResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpresponse.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete a spaceship
+      tags:
+      - spaceships
+    get:
+      description: Returns detailed information about a single spaceship along with
+        its armaments
+      parameters:
+      - description: Spaceship ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.SpaceshipDetail'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpresponse.ErrorResponse'
+      summary: Get a spaceship by ID
+      tags:
+      - spaceships
+    put:
+      consumes:
+      - application/json
+      description: Updates an existing spaceship and its armaments
+      parameters:
+      - description: Spaceship ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Spaceship update payload
+        in: body
+        name: input
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateSpaceshipRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.SuccessResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpresponse.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpresponse.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpresponse.ErrorResponse'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/httpresponse.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update a spaceship
+      tags:
+      - spaceships
+securityDefinitions:
+  BearerAuth:
+    description: Type "Bearer " followed by your JWT token.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
