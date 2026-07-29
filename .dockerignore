@@ -29,6 +29,22 @@ build/
 .turbo/
 out/
 
+# Go
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+# Test binary
+*.test
+# Output
+*.out
+# Dependencies
+vendor/
+# Go workspace
+go.work
+
 # Version control
 .git/
 .gitignore
